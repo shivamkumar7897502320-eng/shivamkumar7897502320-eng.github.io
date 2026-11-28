@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shivam Kumar - Ask Anything</title>
+<style>
+body{background:#111;color:white;text-align:center;font-family:sans-serif;padding:15px}
+h1{color:#00ff88;font-size:28px}
+input{padding:14px;width:92%;border-radius:12px;border:none;font-size:16px}
+button{padding:13px 20px;margin:6px;border:none;border-radius:12px;background:#00ff88;font-size:16px;font-weight:bold}
+.card{background:#222;padding:15px;border-radius:15px;text-align:left}
+img{width:100%;border-radius:12px;margin-top:10px}
+a{color:#00ff88}
+</style>
+</head>
+<body>
+<h1>Shivam Kumar .com</h1>
+<p>Kuch Bhi Pucho - Wikipedia Se Jawab Milega!</p>
+<input id="q" placeholder="Jaise: Taj Mahal, Sachin Tendulkar, Pani...">
+<br><br>
+<button onclick="search()">Search Karo</button>
+<button onclick="speak()">Bolo</button>
+
+<div class="card" id="ans">
+<b>Yahan Jawab Aayega...</b><br>
+Shivam Kumar ki Website me Aapka Swagat Hai!
+</div>
+
+<script>
+async function search(){
+ let q=document.getElementById('q').value;
+ if(!q){document.getElementById('ans').innerHTML="Pehle sawal likho!"; return;}
+ document.getElementById('ans').innerHTML="Searching... "+q+" ke liye Wikipedia me dekh raha hoon...";
+ try{
+  let url="https://en.wikipedia.org/api/rest_v1/page/summary/"+encodeURIComponent(q);
+  let res=await fetch(url);
+  let data=await res.json();
+  if(data.extract){
+   document.getElementById('ans').innerHTML="<h2>"+data.title+"</h2><p>"+data.extract+"</p>"+(data.thumbnail?"<img src='"+data.thumbnail.source+"'>":"")+"<br><br><a href='"+data.content_urls.desktop.page+"' target='_blank'>Wikipedia Par Pura Padho</a>";
+   let u=new SpeechSynthesisUtterance(data.extract.slice(0,300)); u.lang='en-IN'; speechSynthesis.speak(u);
+  } else {
+   document.getElementById('ans').innerHTML="Maaf karo Shivam, iske baare me Wikipedia me nahi mila. Dusra naam try karo.";
+  }
+ }catch(e){ document.getElementById('ans').innerHTML="Internet nahi hai! Internet on karo, phir Wikipedia se jawab aayega."; }
+}
+function speak(){
+ let r=new (window.SpeechRecognition||window.webkitSpeechRecognition)();
+ r.lang='hi-IN'; r.start();
+ r.onresult=function(e){document.getElementById('q').value=e.results[0][0].transcript; search();}
+}
+</script>
+</body>
+</html>
